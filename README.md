@@ -29,8 +29,8 @@ Paisley Spark is an open-source Linux desktop application designed
 to control compatible Samsung televisions over a local network.
 
 The project was developed primarily for televisions used as computer
-monitors, providing audio and power controls without requiring a
-physical remote.
+monitors, providing audio controls and a power-off command without requiring a
+physical remote for routine adjustments.
 
 No cloud account or external server is required.
 
@@ -47,16 +47,16 @@ No cloud account or external server is required.
 ## Features
 
 - Absolute volume control through UPnP.
-- Continuous volume adjustment.
+- Continuous volume adjustment with the slider and hold-to-repeat buttons.
 - Mute and unmute.
-- Synchronization with the physical remote.
+- Periodic synchronization of volume and mute changes, including changes made with the physical remote.
 - Device information.
-- Television shutdown with confirmation.
-- Automatic connection on startup.
-- Configurable refresh interval.
+- Power-off command with confirmation (uses the TV's power-toggle key; no dedicated power-on feature).
+- Optional automatic connection to the saved TV on startup (off by default).
+- Configurable audio refresh interval (1, 2, 5 or 10 seconds; default 2 seconds).
 - System, light and dark themes.
-- English and Brazilian Portuguese.
-- Persistent local configuration.
+- English and Brazilian Portuguese interface; restart to change language. Some technical text remains in English.
+- Persistent local configuration and an option to forget the saved TV and its local token while disconnected.
 - Flatpak distribution.
 
 ## Download
@@ -72,9 +72,9 @@ Release files for v1.1.0:
 | SHA256SUMS | Download integrity verification |
 | Source code | Application source code |
 
-Check the Releases page for available files.
+See the [v1.1.0 release](https://github.com/kayo-willian/paisley-spark/releases/tag/v1.1.0) for these files.
 
-The Flatpak bundle requires the GNOME 51 runtime.
+The x86-64 Flatpak requires the GNOME 51 runtime and is distributed through GitHub Releases, not Flathub. Flathub supplies the runtime; it is not the app's distribution channel. The runtime version does not imply that the host must run GNOME Shell 51.
 
 ## Architecture
 
@@ -135,8 +135,9 @@ flowchart LR
 | Architecture | x86-64 |
 | Flatpak runtime | GNOME 51 |
 
-Other compatible Samsung televisions and Linux distributions
-may work but have not been independently validated.
+Successful connection requires a Tizen device responding on HTTP port 8001, the authorized WebSocket service on port 8002 and working UPnP audio control on port 9197. Devices lacking any of these services may not connect.
+
+Other TV models, distributions, desktop environments and X11 sessions have not been validated by this project. Compatibility reports are welcome in [Issues](https://github.com/kayo-willian/paisley-spark/issues).
 
 Windows and macOS are not currently supported.
 
@@ -144,7 +145,7 @@ Windows and macOS are not currently supported.
 
 ### Flatpak
 
-Download the v1.1.0 Flatpak bundle from GitHub Releases.
+Install Flatpak if it is not already available (`sudo dnf install -y flatpak` on Fedora). Download the bundle and `SHA256SUMS` from the [v1.1.0 release](https://github.com/kayo-willian/paisley-spark/releases/tag/v1.1.0) and verify the download as described below before installation.
 
 ~~~bash
 flatpak remote-add --user --if-not-exists flathub \
@@ -156,15 +157,21 @@ flatpak install --user \
 flatpak run io.github.kayowillian.PaisleySpark
 ~~~
 
+Alternatively, launch Paisley Spark from the desktop application menu.
+
 ### Verify download integrity
 
-Download SHA256SUMS alongside the release files.
+From the directory containing the downloaded bundle and `SHA256SUMS`, run:
 
 ~~~bash
 sha256sum --ignore-missing -c SHA256SUMS
 ~~~
 
+Confirm that the Flatpak filename is present in the successful verification output. This checks integrity against the published checksum, not an independent signature.
+
 ### Native installation on Fedora
+
+This installs the source from the cloned branch rather than the release bundle. Choose either the native or Flatpak installation: both use the same desktop application ID and installing both may cause launcher conflicts. Their configuration and tokens are stored separately.
 
 ~~~bash
 sudo dnf install -y git python3 python3-pip \
@@ -185,6 +192,8 @@ bash scripts/install.sh
 4. Select Connect.
 5. Approve the authorization request on the television if required.
 6. Use the available controls.
+
+The app polls audio state while connected; changes on the TV may take a refresh cycle to appear. In Preferences, the saved TV can be forgotten while disconnected. This deletes its local address and token, not the authorization stored on the television.
 
 ## Development
 
@@ -211,14 +220,11 @@ python3 -m venv --system-site-packages .venv
 .venv/bin/python -m unittest discover -s tests -v
 ~~~
 
-The test suite covers network communication, UPnP audio control,
-configuration permissions, preferences, localization and response
-validation.
-
-Unit tests use simulated network responses and do not require
-a physical television.
+The 30 unit tests cover mocked network communication, UPnP audio helpers, configuration permissions, preferences, translation examples and device-response validation. They do not require a physical television and do not validate the full graphical interface, every translation or compatibility with other TV models. GitHub Actions also checks Python syntax, shell scripts and Git whitespace on Fedora 45.
 
 ### Build the Flatpak
+
+To reproduce the v1.1.0 source, use the `v1.1.0` tag in a separate checkout. The manifest lists dependency wheels and SHA-256 hashes; native pip installation pins only the direct dependency. A build from `main` is not necessarily identical to the published release bundle.
 
 ~~~bash
 sudo dnf install -y flatpak flatpak-builder
@@ -253,7 +259,9 @@ paisley-spark/
 ├── LICENSES/
 ├── packaging/flatpak/
 ├── paisley_spark/
+│   ├── __init__.py
 │   ├── app.py
+│   ├── appearance.py
 │   ├── audio.py
 │   ├── preferences.py
 │   └── remote.py
@@ -273,7 +281,7 @@ paisley-spark/
 - Private IPv4 address validation.
 - Local authorization token storage.
 - Restricted configuration file permissions.
-- HTTP response size validation.
+- HTTP response size limited to 64 KiB for device information and UPnP requests.
 - HTTP redirect rejection.
 - No root privileges required at runtime.
 - No listening network ports.
@@ -283,6 +291,8 @@ paisley-spark/
 Device identification and UPnP audio control use unencrypted HTTP.
 The WebSocket dependency does not verify the television's TLS
 certificate.
+
+UPnP audio requests may not require authorization on the TV. Private IPv4 validation does not authenticate a device, and the Flatpak's network permission is not restricted to a single TV.
 
 Use Paisley Spark only on trusted networks and authorized devices.
 
@@ -301,6 +311,8 @@ flatpak uninstall --user io.github.kayowillian.PaisleySpark
 ~~~bash
 bash scripts/uninstall.sh
 ~~~
+
+Both uninstall methods preserve local settings and tokens by default. Native configuration is stored in `${XDG_CONFIG_HOME:-~/.config}/paisley-spark`; Flatpak uses its own application-specific configuration directory.
 
 ## Project name
 
