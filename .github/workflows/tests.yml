@@ -1,0 +1,60 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Fedora 45
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    container:
+      image: fedora:45
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Install system dependencies
+        run: |
+          dnf install -y \
+            git \
+            python3 \
+            python3-pip \
+            python3-gobject \
+            gtk4 \
+            libadwaita \
+            ShellCheck
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Create Python environment
+        run: |
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/python -m pip install -r requirements.txt
+
+      - name: Validate Python syntax
+        run: |
+          .venv/bin/python -m compileall -q paisley_spark tests
+
+      - name: Run unit tests
+        run: |
+          .venv/bin/python -m unittest discover -s tests -v
+
+      - name: Validate shell scripts
+        run: |
+          shellcheck scripts/*.sh
+
+      - name: Check Git whitespace
+        run: |
+          git diff HEAD --check
