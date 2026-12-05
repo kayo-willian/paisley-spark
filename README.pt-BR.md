@@ -1,4 +1,4 @@
-![Paisley Spark](docs/images/banner.png)
+![Paisley Spark](docs/images/banner1.png)
 
 # Paisley Spark
 
