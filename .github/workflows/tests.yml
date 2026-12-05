@@ -37,6 +37,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Create Python environment
         run: |
@@ -57,4 +58,5 @@ jobs:
 
       - name: Check Git whitespace
         run: |
-          git diff HEAD --check
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" diff --check HEAD^ HEAD
