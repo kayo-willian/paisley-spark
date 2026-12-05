@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Local Samsung TV communication."""
 
 import ipaddress
@@ -8,7 +10,11 @@ import threading
 from samsungtvws import SamsungTVWS
 
 from pathlib import Path
-from urllib.request import build_opener, ProxyHandler
+from urllib.request import (
+    build_opener,
+    ProxyHandler,
+    HTTPRedirectHandler,
+)
 
 CONFIG_DIR = Path(
     os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
@@ -29,7 +35,15 @@ KEYS = {
 }
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def validate_host(host):
+    if not isinstance(host, str):
+        raise ValueError("An IPv4 address is required.")
+
     address = ipaddress.IPv4Address(host.strip())
 
     if not any(address in network for network in LOCAL_NETWORKS):
@@ -60,12 +74,29 @@ def save_host(host):
 
 def device_info(host):
     host = validate_host(host)
-    opener = build_opener(ProxyHandler({}))
+    opener = build_opener(ProxyHandler({}), NoRedirect())
 
     with opener.open(
         f"http://{host}:8001/api/v2/", timeout=5
     ) as response:
-        device = json.load(response)["device"]
+        payload = response.read(65537)
+
+    if len(payload) > 65536:
+        raise ValueError("Unexpected response size.")
+
+    data = json.loads(payload)
+
+    if not isinstance(data, dict):
+        raise ValueError("Invalid device response.")
+
+    device = data.get("device")
+
+    if not isinstance(device, dict):
+        raise ValueError("Invalid device information.")
+
+    for field in ("name", "modelName", "PowerState"):
+        if field in device and not isinstance(device[field], str):
+            raise ValueError("Invalid device field.")
 
     if device.get("OS") != "Tizen":
         raise ValueError("Unsupported device.")
