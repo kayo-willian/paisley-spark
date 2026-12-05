@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+
+set -eu
+
+cd /app/share/paisley-spark
+exec python3 -m paisley_spark.app "$@"

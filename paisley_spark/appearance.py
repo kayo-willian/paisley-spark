@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Visual styling for Paisley Spark."""
 
 from gi.repository import Gtk, Gdk

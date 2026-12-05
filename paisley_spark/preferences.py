@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Persistent settings and native GNOME preferences."""
 
 import json
@@ -190,7 +192,7 @@ def show_about(app):
         application_name="Paisley Spark",
         application_icon="io.github.kayowillian.PaisleySpark",
         developer_name="kayo-willian",
-        version="1.1.0-dev",
+        version="1.1.0",
         website="https://github.com/kayo-willian/paisley-spark",
         issue_url=(
             "https://github.com/kayo-willian/paisley-spark/issues"
@@ -198,7 +200,7 @@ def show_about(app):
         comments=app.tr(
             "Native Samsung TV control for Linux."
         ),
-        license_type=Gtk.License.MIT_X11,
+        license_type=Gtk.License.GPL_3_0_ONLY,
     )
 
     dialog.add_credit_section(

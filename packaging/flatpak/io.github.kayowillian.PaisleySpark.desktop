@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Paisley Spark
+Comment=Samsung TV control for Linux
+Comment[pt_BR]=Controle de televisores Samsung para Linux
+Exec=paisley-spark
+Icon=io.github.kayowillian.PaisleySpark
+Terminal=false
+Categories=Utility;
+Keywords=Samsung;TV;Remote;Network;Audio;
+StartupNotify=true

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.kayowillian.PaisleySpark</id>
+  <name>Paisley Spark</name>
+
+  <summary>Control your Samsung TV from Linux</summary>
+  <summary xml:lang="pt-BR">Controle sua TV Samsung pelo Linux</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+
+  <developer id="io.github.kayowillian">
+    <name>kayo-willian</name>
+  </developer>
+
+  <description>
+    <p>
+      A native Linux application for controlling Samsung TVs
+      used as desktop monitors over a local network.
+    </p>
+    <p>
+      Adjust volume, synchronize mute state, inspect device
+      information and control television power.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.kayowillian.PaisleySpark.desktop</launchable>
+
+  <url type="homepage">https://github.com/kayo-willian/paisley-spark</url>
+  <url type="bugtracker">https://github.com/kayo-willian/paisley-spark/issues</url>
+
+  <content_rating type="oars-1.1"/>
+</component>
