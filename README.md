@@ -195,6 +195,18 @@ bash scripts/install.sh
 
 The app polls audio state while connected; changes on the TV may take a refresh cycle to appear. In Preferences, the saved TV can be forgotten while disconnected. This deletes its local address and token, not the authorization stored on the television.
 
+## Troubleshooting
+
+- Check that the television is awake and reachable from the computer on the trusted LAN. Guest Wi-Fi isolation, VLAN rules or a host firewall can prevent communication even when both devices have internet access.
+- Use the television's current private IPv4 address. A DHCP lease change can invalidate a saved address.
+- If connection fails, check device identification on TCP 8001, authorization on TCP 8002 and audio control on TCP 9197. For example, if curl is available, replace the example address below with the TV's address and run:
+
+~~~bash
+curl --noproxy '*' --connect-timeout 3 --max-time 5 -o /dev/null -sS -w '%{http_code}\\n' http://192.168.1.20:8001/api/v2/
+~~~
+
+A successful HTTP response does not prove that authorization or audio control works. Do not forward these ports to the internet. If authorization fails, review the TV's device permissions and reconnect; forgetting a saved TV removes only the local token. See [SECURITY.md](SECURITY.md) before sharing diagnostic output.
+
 ## Development
 
 ### Reproduce the environment
