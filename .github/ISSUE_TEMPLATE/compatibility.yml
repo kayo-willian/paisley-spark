@@ -1,0 +1,33 @@
+name: TV compatibility report
+description: Record results from an authorized Samsung TV
+title: "[Compatibility]: "
+body:
+  - type: input
+    id: model
+    attributes:
+      label: TV model and firmware
+      description: Do not include serial numbers or device identifiers.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Application version and Linux environment
+      description: Include distribution, desktop and Native or Flatpak installation.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Test results
+      description: Record success, failure or not tested for each control. Do not share tokens or addresses.
+      value: |
+        - Device identification:
+        - Authorization:
+        - Read volume:
+        - Change volume:
+        - Mute/unmute:
+        - Power-off:
+        - Reconnect:
+    validations:
+      required: true
