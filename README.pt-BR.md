@@ -196,6 +196,18 @@ bash scripts/install.sh
 
 O aplicativo consulta periodicamente o estado do áudio enquanto conectado; alterações na TV podem demorar um ciclo de atualização para aparecer. Nas Preferências, é possível esquecer a TV salva enquanto desconectado. Isso remove o endereço e o token locais, não a autorização armazenada na televisão.
 
+## Solução de problemas
+
+- Verifique se a televisão está ligada e acessível pelo computador na rede local confiável. O isolamento de Wi-Fi para convidados, regras de VLAN ou um firewall podem bloquear a comunicação mesmo quando ambos os dispositivos têm internet.
+- Utilize o IPv4 privado atual da televisão. Uma mudança na concessão DHCP pode invalidar o endereço salvo.
+- Se a conexão falhar, verifique a identificação na porta TCP 8001, a autorização na TCP 8002 e o controle de áudio na TCP 9197. Se tiver curl, substitua o endereço de exemplo pelo endereço da televisão:
+
+~~~bash
+curl --noproxy '*' --connect-timeout 3 --max-time 5 -o /dev/null -sS -w '%{http_code}\\n' http://192.168.1.20:8001/api/v2/
+~~~
+
+Uma resposta HTTP bem-sucedida não comprova o funcionamento da autorização ou do áudio. Não exponha essas portas à internet. Se a autorização falhar, revise as permissões de dispositivos na televisão e reconecte; esquecer a TV salva remove apenas o token local. Consulte [SECURITY.md](SECURITY.md) antes de compartilhar diagnósticos.
+
 ## Desenvolvimento
 
 ### Reprodução do ambiente
